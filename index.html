@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Real-Time Scheduling</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #2563eb, #1e40af); /* BLUE BACKGROUND */
+    color: white;
+}
+
+/* HEADER */
+h1 {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(to right, #1d4ed8, #2563eb);
+    margin: 0;
+    color: yellow;                 /* YELLOW TITLE */
+    text-shadow: 0 0 10px gold;    /* GLOW EFFECT */
+}
+
+/* CONTAINER */
+.container {
+    width: 80%;
+    margin: auto;
+    margin-top: 20px;
+}
+
+/* INPUT BOX */
+input {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 8px;
+    border: none;
+    width: 120px;
+}
+
+/* BUTTON */
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(to right, #22c55e, #16a34a);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: linear-gradient(to right, #16a34a, #15803d);
+}
+
+/* TASK BOX */
+.task-box {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+/* OUTPUT */
+pre {
+    background: black;
+    color: #00ffcc;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+    height: 250px;
+    overflow: auto;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🚀 Real-Time Scheduling (RM & EDF)</h1>
+
+<div class="container">
+
+<input type="number" id="tasks" placeholder="No. of Tasks">
+<button onclick="createInputs()">Create Tasks</button>
+
+<div id="taskInputs"></div>
+
+<button onclick="runRM()">Run RM</button>
+<button onclick="runEDF()">Run EDF</button>
+
+<pre id="output"></pre>
+
+</div>
+
+<script>
+
+let tasks=[];
+
+/* CREATE INPUTS */
+function createInputs(){
+    let n=document.getElementById("tasks").value;
+    let div=document.getElementById("taskInputs");
+    div.innerHTML="";
+
+    for(let i=0;i<n;i++){
+        div.innerHTML+=`
+        <div class="task-box">
+        <b>Task ${i+1}</b><br>
+        Arrival <input id="a${i}">
+        Execution <input id="c${i}">
+        Deadline <input id="d${i}">
+        Period <input id="t${i}">
+        </div>`;
+    }
+}
+
+/* GET INPUT */
+function getTasks(){
+    let n=document.getElementById("tasks").value;
+    tasks=[];
+
+    for(let i=0;i<n;i++){
+        tasks.push({
+            id:i+1,
+            arrival:+document.getElementById(`a${i}`).value,
+            burst:+document.getElementById(`c${i}`).value,
+            deadline:+document.getElementById(`d${i}`).value,
+            period:+document.getElementById(`t${i}`).value,
+            remaining:0,
+            next:+document.getElementById(`a${i}`).value,
+            abs:0
+        });
+    }
+}
+
+/* RM */
+function runRM(){
+    getTasks();
+    let out="===== Rate Monotonic Scheduling =====\n";
+    let time=0;
+
+    while(time<20){
+        tasks.forEach(t=>{
+            if(time==t.next){
+                t.remaining=t.burst;
+                t.abs=time+t.deadline;
+                t.next+=t.period;
+            }
+        });
+
+        let cur=null;
+
+        tasks.forEach(t=>{
+            if(t.remaining>0){
+                if(!cur||t.period<cur.period) cur=t;
+            }
+        });
+
+        if(!cur) out+=`Time ${time}: Idle\n`;
+        else{
+            out+=`Time ${time}: Task ${cur.id}\n`;
+            cur.remaining--;
+        }
+
+        time++;
+    }
+
+    document.getElementById("output").innerText=out;
+}
+
+/* EDF */
+function runEDF(){
+    getTasks();
+    let out="===== Earliest Deadline First =====\n";
+    let time=0;
+
+    while(time<20){
+        tasks.forEach(t=>{
+            if(time==t.next){
+                t.remaining=t.burst;
+                t.abs=time+t.deadline;
+                t.next+=t.period;
+            }
+        });
+
+        let cur=null;
+
+        tasks.forEach(t=>{
+            if(t.remaining>0){
+                if(!cur||t.abs<cur.abs) cur=t;
+            }
+        });
+
+        if(!cur) out+=`Time ${time}: Idle\n`;
+        else{
+            out+=`Time ${time}: Task ${cur.id}\n`;
+            cur.remaining--;
+        }
+
+        time++;
+    }
+
+    document.getElementById("output").innerText=out;
+}
+
+</script>
+
+</body>
+</html>
